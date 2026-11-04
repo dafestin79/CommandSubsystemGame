@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRC Java Escape Room: Pit Control</title>
+  <style>
+    :root {
+      --bg-color: #0d1117;
+      --panel-bg: #161b22;
+      --border-color: #30363d;
+      --text-main: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent-green: #2ea043;
+      --accent-blue: #58a6ff;
+      --accent-red: #f85149;
+      --accent-yellow: #d29922;
+      --font-mono: 'Fira Code', 'Courier New', Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header & Navbar */
+    header {
+      background-color: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .badge-frc {
+      background-color: #ed1c24;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    .timer-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,0,0,0.3);
+      padding: 6px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--accent-yellow);
+    }
+
+    .timer-warning {
+      color: var(--accent-red);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+
+    /* Main Container */
+    .main-container {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+      height: calc(100vh - 65px);
+      overflow: hidden;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background-color: var(--panel-bg);
+      border-right: 1px solid var(--border-color);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stage-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 12px;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .stage-btn.active {
+      border-color: var(--accent-blue);
+      color: var(--text-main);
+      background: rgba(88, 166, 255, 0.1);
+    }
+
+    .stage-btn.completed {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      background: rgba(46, 160, 67, 0.1);
+    }
+
+    .stage-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Content Area */
+    .content-area {
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .stage-card {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+      display: none;
+    }
+
+    .stage-card.active {
+      display: block;
+    }
+
+    .stage-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stage-header h2 {
+      color: var(--accent-blue);
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .stage-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Question & Code Formatting */
+    .question-block {
+      margin-bottom: 24px;
+    }
+
+    .question-title {
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .code-block {
+      background-color: #090d13;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #e6edf3;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      white-space: pre;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .option-btn:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .option-btn.selected-correct {
+      border-color: var(--accent-green);
+      background-color: rgba(46, 160, 67, 0.2);
+    }
+
+    .option-btn.selected-incorrect {
+      border-color: var(--accent-red);
+      background-color: rgba(248, 81, 73, 0.2);
+    }
+
+    /* Keypad Component */
+    .keypad-wrapper {
+      max-width: 320px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .keypad-display {
+      background: #000;
+      border: 1px solid var(--border-color);
+      color: var(--accent-green);
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      letter-spacing: 4px;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 16px;
+      font-size: 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .key-btn:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .action-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .primary-btn {
+      background-color: var(--accent-green);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hint-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent-yellow);
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-decoration: underline;
+    }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 10px;
+      background: rgba(210, 153, 34, 0.1);
+      border: 1px solid var(--accent-yellow);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--accent-yellow);
+      display: none;
+    }
+
+    /* Modal Screens */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 32px;
+      max-width: 480px;
+      text-align: center;
+    }
+
+    .modal h1 {
+      margin-bottom: 12px;
+    }
+
+    .modal p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <span class="badge-frc">FRC JAVA</span>
+      <span>Pit Escape Room</span>
+    </div>
+    <div class="timer-container">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">TIME REMAINING:</span>
+      <div id="timer" class="timer-display">08:00</div>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="main-container">
+    
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-title">Progress Stages</div>
+      <button class="stage-btn active" id="sbtn-0" onclick="switchStage(0)">
+        <span>1. IDE & Execution</span>
+        <span id="st-0">🔒</span>
+      </button>
+      <button class="stage-btn" id="sbtn-1" onclick="switchStage(1)" disabled>
+        <span>2. Paradigm & Files</span>
+        <span id="st-1">🔒</span>
+      </button>
+      <button class="stage-btn" id="sbtn-2" onclick="switchStage(2)" disabled>
+        <span>3. Orchestration</span>
+        <span id="st-2">🔒</span>
+      </button>
+      <button class="stage-btn" id="sbtn-3" onclick="switchStage(3)" disabled>
+        <span>4. Subsystem Code</span>
+        <span id="st-3">🔒</span>
+      </button>
+      <button class="stage-btn" id="sbtn-4" onclick="switchStage(4)" disabled>
+        <span>5. Terminal Lock</span>
+        <span id="st-4">🔒</span>
+      </button>
+    </div>
+
+    <!-- Content Panel -->
+    <div class="content-area">
+
+      <!-- STAGE 1 -->
+      <div class="stage-card active" id="stage-0">
+        <div class="stage-header">
+          <h2>Stage 1: Software Setup & Tech Stack</h2>
+          <div class="stage-desc">Verify your development tools before deploying to the roboRIO.</div>
+        </div>
+        <div class="question-block">
+          <div class="question-title">1. How do you distinguish WPILib VSCode from standard VSCode?[cite: 2]</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(0, 0, false, this)">Standard VSCode features a red WPILib logo in the top toolbar.</button>
+            <button class="option-btn" onclick="selectOption(0, 0, true, this)">WPILib VSCode contains a red-white WPI icon on the top right toolbar.[cite: 2, 7]</button>
+            <button class="option-btn" onclick="selectOption(0, 0, false, this)">WPILib VSCode runs inside the Driver Station software directly.</button>
+          </div>
+        </div>
+        <div class="question-block">
+          <div class="question-title">2. What rule applies to initializing code inside Main.java?[cite: 13]</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(0, 1, false, this)">All motors must be instantiated inside Main.java before RobotInit runs.</button>
+            <button class="option-btn" onclick="selectOption(0, 1, true, this)">Do not perform manual initialization in Main.java; roboRIO calls startRobot automatically.[cite: 13]</button>
+            <button class="option-btn" onclick="selectOption(0, 1, false, this)">Main.java requires custom loop timers for teleop mode.</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="hint-btn" onclick="toggleHint(0)">Need Hint? (-15s penalty)</button>
+          <button class="primary-btn" id="next-0" onclick="validateStage(0)" disabled>Validate Stage 1</button>
+        </div>
+        <div class="hint-box" id="hint-0">Check the top-right toolbar icon[cite: 2, 7] and remember Main.java is strictly a wrapper class[cite: 13]!</div>
+      </div>
+
+      <!-- STAGE 2 -->
+      <div class="stage-card" id="stage-1">
+        <div class="stage-header">
+          <h2>Stage 2: Paradigm & Auto-Generated Structure</h2>
+          <div class="stage-desc">Understand command-based structure and declarative principles.</div>
+        </div>
+        <div class="question-block">
+          <div class="question-title">1. What phrase best illustrates the Command-Based "Declarative" programming style?[cite: 5]</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(1, 0, false, this)">"Walk past two tables, turn left, and sit down."[cite: 5]</button>
+            <button class="option-btn" onclick="selectOption(1, 0, true, this)">"Table for two, please."[cite: 5]</button>
+            <button class="option-btn" onclick="selectOption(1, 0, false, this)">"Set motor power to 0.5 for 2 seconds."</button>
+          </div>
+        </div>
+        <div class="question-block">
+          <div class="question-title">2. Which class is intended for defining robot hardware constants that shouldn't change?[cite: 8]</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(1, 1, false, this)">RobotContainer.java[cite: 8]</button>
+            <button class="option-btn" onclick="selectOption(1, 1, true, this)">Constants.java[cite: 8]</button>
+            <button class="option-btn" onclick="selectOption(1, 1, false, this)">ExampleSubsystem.java[cite: 8]</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="hint-btn" onclick="toggleHint(1)">Need Hint? (-15s penalty)</button>
+          <button class="primary-btn" id="next-1" onclick="validateStage(1)" disabled>Validate Stage 2</button>
+        </div>
+        <div class="hint-box" id="hint-1">Declarative focuses on WHAT should happen rather than HOW to walk there step-by-step[cite: 5].</div>
+      </div>
+
+      <!-- STAGE 3 -->
+      <div class="stage-card" id="stage-2">
+        <div class="stage-header">
+          <h2>Stage 3: Robot Orchestration & Control Flow</h2>
+          <div class="stage-desc">Trace periodic execution and button bindings.</div>
+        </div>
+        <div class="question-block">
+          <div class="question-title">1. How frequently are standard `periodic()` loops executed on the robot?[cite: 14]</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(2, 0, true, this)">Every 0.02 seconds (20ms)[cite: 14]</button>
+            <button class="option-btn" onclick="selectOption(2, 0, false, this)">Every 0.10 seconds (100ms)</button>
+            <button class="option-btn" onclick="selectOption(2, 0, false, this)">Continuously without delay in a while loop</button>
+          </div>
+        </div>
+        <div class="question-block">
+          <div class="question-title">2. Where are button bindings and default commands registered?[cite: 17]</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(2, 1, false, this)">Main.java[cite: 12, 13]</button>
+            <button class="option-btn" onclick="selectOption(2, 1, true, this)">RobotContainer.java[cite: 12, 17]</button>
+            <button class="option-btn" onclick="selectOption(2, 1, false, this)">RobotBase.java[cite: 12]</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="hint-btn" onclick="toggleHint(2)">Need Hint? (-15s penalty)</button>
+          <button class="primary-btn" id="next-2" onclick="validateStage(2)" disabled>Validate Stage 3</button>
+        </div>
+        <div class="hint-box" id="hint-2">TimedRobot loops run at 50Hz (0.02s)[cite: 14, 15]! RobotContainer acts as the central hub for bindings[cite: 12, 17].</div>
+      </div>
+
+      <!-- STAGE 4 -->
+      <div class="stage-card" id="stage-3">
+        <div class="stage-header">
+          <h2>Stage 4: Subsystem Debugging</h2>
+          <div class="stage-desc">Fix the logic flaw in this WPILib Subsystem implementation.</div>
+        </div>
+        <div class="question-block">
+          <div class="question-title">Examine the subsystem code below:</div>
+          <div class="code-block">public class IndexerSubsystem extends SubsystemBase {
+  private final SparkMax indexerMotor;
+  
+  public IndexerSubsystem() {
+    indexerMotor = new SparkMax(1, SparkLowLevel.MotorType.kBrushless);
+  }
+
+  public void runIndexer() {
+    // QUESTION: What is the valid output range for motor.set()?
+    indexerMotor.set(1.5); 
+  }
+}</div>
+          <div class="question-title">1. Why will `runIndexer()` cause illegal output behavior?[cite: 21]</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(3, 0, true, this)">`set()` output range is strictly bounded from -1.0 to 1.0.[cite: 21]</button>
+            <button class="option-btn" onclick="selectOption(3, 0, false, this)">`SparkMax` requires PWM motor objects inside periodic().</button>
+            <button class="option-btn" onclick="selectOption(3, 0, false, this)">`kBrushless` cannot be used with REV controllers.</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="hint-btn" onclick="toggleHint(3)">Need Hint? (-15s penalty)</button>
+          <button class="primary-btn" id="next-3" onclick="validateStage(3)" disabled>Validate Stage 4</button>
+        </div>
+        <div class="hint-box" id="hint-3">Full speed forward is 1.0 and full speed reverse is -1.0[cite: 21].</div>
+      </div>
+
+      <!-- STAGE 5 -->
+      <div class="stage-card" id="stage-4">
+        <div class="stage-header">
+          <h2>Stage 5: Central Terminal Override Lock</h2>
+          <div class="stage-desc">Enter the 4-digit pit access key to clear pit override.</div>
+        </div>
+        
+        <div style="margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);">
+          DECRYPTION LOGS:<br>
+          • Digit 1: Number of letters in controller software used for SPARK MAX (RHC2) -&gt; (4)<br>
+          • Digit 2: Standard periodic loop interval in hundredths of a second (0.02s) -&gt; (2)<br>
+          • Digit 3: Total auto-generated core files created by template -&gt; (6)<br>
+          • Digit 4: Maximum positive output for `motor.set()` -&gt; (1)
+        </div>
+
+        <div class="keypad-wrapper">
+          <div class="keypad-display" id="key-display">----</div>
+          <div class="keypad-grid">
+            <button class="key-btn" onclick="pressKey('1')">1</button>
+            <button class="key-btn" onclick="pressKey('2')">2</button>
+            <button class="key-btn" onclick="pressKey('3')">3</button>
+            <button class="key-btn" onclick="pressKey('4')">4</button>
+            <button class="key-btn" onclick="pressKey('5')">5</button>
+            <button class="key-btn" onclick="pressKey('6')">6</button>
+            <button class="key-btn" onclick="pressKey('7')">7</button>
+            <button class="key-btn" onclick="pressKey('8')">8</button>
+            <button class="key-btn" onclick="pressKey('9')">9</button>
+            <button class="key-btn" onclick="clearKeypad()" style="color: var(--accent-red);">C</button>
+            <button class="key-btn" onclick="pressKey('0')">0</button>
+            <button class="key-btn" onclick="submitKeypad()" style="color: var(--accent-green);">✓</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Start Modal -->
+  <div class="overlay" id="start-modal">
+    <div class="modal">
+      <h1>FRC PIT ESCAPE</h1>
+      <p>Match starts in 8 minutes! System diagnostics caught corrupted robot configuration files. Resolve software questions and override pit clearance to unlock the robot before autonomous starts!</p>
+      <button class="primary-btn" onclick="startGame()">Start Diagnostics</button>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="overlay hidden" id="win-modal">
+    <div class="modal">
+      <h1 style="color: var(--accent-green);">OVERRIDE GRANTED!</h1>
+      <p>Robot initialized successfully! Software validated, Driver Station connected, and code uploaded to roboRIO.</p>
+      <p><strong>Time Remaining: <span id="final-time">00:00</span></strong></p>
+      <button class="primary-btn" onclick="location.reload()">Replay Challenge</button>
+    </div>
+  </div>
+
+  <!-- Defeat Modal -->
+  <div class="overlay hidden" id="lose-modal">
+    <div class="modal">
+      <h1 style="color: var(--accent-red);">MATCH DISQUALIFIED</h1>
+      <p>Time ran out before software checks were completed. Driver station was unable to enable TeleOp.</p>
+      <button class="primary-btn" onclick="location.reload()">Try Again</button>
+    </div>
+  </div>
+
+  <script>
+    let timeLeft = 480; // 8 minutes
+    let timerInterval = null;
+    let currentStage = 0;
+    let stageAnswers = [
+      [false, false],
+      [false, false],
+      [false, false],
+      [false]
+    ];
+    let enteredCode = "";
+
+    function startGame() {
+      document.getElementById('start-modal').classList.add('hidden');
+      timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timer').innerText = "00:00";
+        document.getElementById('lose-modal').classList.remove('hidden');
+        return;
+      }
+      timeLeft--;
+      let mins = Math.floor(timeLeft / 60);
+      let secs = timeLeft % 60;
+      let display = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      let timerEl = document.getElementById('timer');
+      timerEl.innerText = display;
+
+      if (timeLeft < 120) {
+        timerEl.classList.add('timer-warning');
+      }
+    }
+
+    function toggleHint(stageIdx) {
+      let hintBox = document.getElementById(`hint-${stageIdx}`);
+      if (hintBox.style.display !== 'block') {
+        hintBox.style.display = 'block';
+        timeLeft = Math.max(0, timeLeft - 15);
+      }
+    }
+
+    function selectOption(stageIdx, qIdx, isCorrect, btnEl) {
+      let parent = btnEl.parentElement;
+      let btns = parent.querySelectorAll('.option-btn');
+      btns.forEach(b => {
+        b.classList.remove('selected-correct', 'selected-incorrect');
+      });
+
+      if (isCorrect) {
+        btnEl.classList.add('selected-correct');
+        stageAnswers[stageIdx][qIdx] = true;
+      } else {
+        btnEl.classList.add('selected-incorrect');
+        stageAnswers[stageIdx][qIdx] = false;
+      }
+
+      let allCorrect = stageAnswers[stageIdx].every(val => val === true);
+      document.getElementById(`next-${stageIdx}`).disabled = !allCorrect;
+    }
+
+    function validateStage(stageIdx) {
+      document.getElementById(`st-${stageIdx}`).innerText = "✅";
+      document.getElementById(`sbtn-${stageIdx}`).classList.remove('active');
+      document.getElementById(`sbtn-${stageIdx}`).classList.add('completed');
+
+      let nextStage = stageIdx + 1;
+      if (nextStage <= 4) {
+        let nextBtn = document.getElementById(`sbtn-${nextStage}`);
+        nextBtn.disabled = false;
+        switchStage(nextStage);
+      }
+    }
+
+    function switchStage(stageIdx) {
+      document.querySelectorAll('.stage-card').forEach(card => card.classList.remove('active'));
+      document.querySelectorAll('.stage-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(`stage-${stageIdx}`).classList.add('active');
+      document.getElementById(`sbtn-${stageIdx}`).classList.add('active');
+      currentStage = stageIdx;
+    }
+
+    function pressKey(num) {
+      if (enteredCode.length < 4) {
+        enteredCode += num;
+        updateKeypadDisplay();
+      }
+    }
+
+    function clearKeypad() {
+      enteredCode = "";
+      updateKeypadDisplay();
+    }
+
+    function updateKeypadDisplay() {
+      document.getElementById('key-display').innerText = enteredCode.padEnd(4, '-');
+    }
+
+    function submitKeypad() {
+      if (enteredCode === "4261") {
+        clearInterval(timerInterval);
+        document.getElementById('st-4').innerText = "✅";
+        document.getElementById('final-time').innerText = document.getElementById('timer').innerText;
+        document.getElementById('win-modal').classList.remove('hidden');
+      } else {
+        enteredCode = "";
+        document.getElementById('key-display').innerText = "FAIL";
+        setTimeout(updateKeypadDisplay, 1000);
+      }
+    }
+  </script>
+</body>
+</html>
