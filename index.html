@@ -300,6 +300,22 @@
       cursor: not-allowed;
     }
 
+    .secondary-btn {
+      background-color: transparent;
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .secondary-btn:hover {
+      background-color: rgba(88, 166, 255, 0.15);
+    }
+
     .hint-btn {
       background: transparent;
       border: none;
@@ -318,6 +334,33 @@
       font-size: 0.85rem;
       color: var(--accent-yellow);
       display: none;
+    }
+
+    /* Reward Code Box */
+    .reward-code-box {
+      background: #090d13;
+      border: 2px dashed var(--accent-green);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 20px 0;
+    }
+
+    .reward-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .reward-code-value {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--accent-green);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      user-select: all;
     }
 
     /* Modal Screens */
@@ -410,18 +453,18 @@
           <div class="stage-desc">Verify your development tools before deploying to the roboRIO.</div>
         </div>
         <div class="question-block">
-          <div class="question-title">1. How do you distinguish WPILib VSCode from standard VSCode?[cite: 2]</div>
+          <div class="question-title">1. How do you distinguish WPILib VSCode from standard VSCode?</div>
           <div class="options-grid">
             <button class="option-btn" onclick="selectOption(0, 0, false, this)">Standard VSCode features a red WPILib logo in the top toolbar.</button>
-            <button class="option-btn" onclick="selectOption(0, 0, true, this)">WPILib VSCode contains a red-white WPI icon on the top right toolbar.[cite: 2, 7]</button>
+            <button class="option-btn" onclick="selectOption(0, 0, true, this)">WPILib VSCode contains a red-white WPI icon on the top right toolbar.</button>
             <button class="option-btn" onclick="selectOption(0, 0, false, this)">WPILib VSCode runs inside the Driver Station software directly.</button>
           </div>
         </div>
         <div class="question-block">
-          <div class="question-title">2. What rule applies to initializing code inside Main.java?[cite: 13]</div>
+          <div class="question-title">2. What rule applies to initializing code inside Main.java?</div>
           <div class="options-grid">
             <button class="option-btn" onclick="selectOption(0, 1, false, this)">All motors must be instantiated inside Main.java before RobotInit runs.</button>
-            <button class="option-btn" onclick="selectOption(0, 1, true, this)">Do not perform manual initialization in Main.java; roboRIO calls startRobot automatically.[cite: 13]</button>
+            <button class="option-btn" onclick="selectOption(0, 1, true, this)">Do not perform manual initialization in Main.java; roboRIO calls startRobot automatically.</button>
             <button class="option-btn" onclick="selectOption(0, 1, false, this)">Main.java requires custom loop timers for teleop mode.</button>
           </div>
         </div>
@@ -429,7 +472,7 @@
           <button class="hint-btn" onclick="toggleHint(0)">Need Hint? (-15s penalty)</button>
           <button class="primary-btn" id="next-0" onclick="validateStage(0)" disabled>Validate Stage 1</button>
         </div>
-        <div class="hint-box" id="hint-0">Check the top-right toolbar icon[cite: 2, 7] and remember Main.java is strictly a wrapper class[cite: 13]!</div>
+        <div class="hint-box" id="hint-0">Check the top-right toolbar icon and remember Main.java is strictly a wrapper class!</div>
       </div>
 
       <!-- STAGE 2 -->
@@ -439,26 +482,26 @@
           <div class="stage-desc">Understand command-based structure and declarative principles.</div>
         </div>
         <div class="question-block">
-          <div class="question-title">1. What phrase best illustrates the Command-Based "Declarative" programming style?[cite: 5]</div>
+          <div class="question-title">1. What phrase best illustrates the Command-Based "Declarative" programming style?</div>
           <div class="options-grid">
-            <button class="option-btn" onclick="selectOption(1, 0, false, this)">"Walk past two tables, turn left, and sit down."[cite: 5]</button>
-            <button class="option-btn" onclick="selectOption(1, 0, true, this)">"Table for two, please."[cite: 5]</button>
+            <button class="option-btn" onclick="selectOption(1, 0, false, this)">"Walk past two tables, turn left, and sit down."</button>
+            <button class="option-btn" onclick="selectOption(1, 0, true, this)">"Table for two, please."</button>
             <button class="option-btn" onclick="selectOption(1, 0, false, this)">"Set motor power to 0.5 for 2 seconds."</button>
           </div>
         </div>
         <div class="question-block">
-          <div class="question-title">2. Which class is intended for defining robot hardware constants that shouldn't change?[cite: 8]</div>
+          <div class="question-title">2. Which class is intended for defining robot hardware constants that shouldn't change?</div>
           <div class="options-grid">
-            <button class="option-btn" onclick="selectOption(1, 1, false, this)">RobotContainer.java[cite: 8]</button>
-            <button class="option-btn" onclick="selectOption(1, 1, true, this)">Constants.java[cite: 8]</button>
-            <button class="option-btn" onclick="selectOption(1, 1, false, this)">ExampleSubsystem.java[cite: 8]</button>
+            <button class="option-btn" onclick="selectOption(1, 1, false, this)">RobotContainer.java</button>
+            <button class="option-btn" onclick="selectOption(1, 1, true, this)">Constants.java</button>
+            <button class="option-btn" onclick="selectOption(1, 1, false, this)">ExampleSubsystem.java</button>
           </div>
         </div>
         <div class="action-row">
           <button class="hint-btn" onclick="toggleHint(1)">Need Hint? (-15s penalty)</button>
           <button class="primary-btn" id="next-1" onclick="validateStage(1)" disabled>Validate Stage 2</button>
         </div>
-        <div class="hint-box" id="hint-1">Declarative focuses on WHAT should happen rather than HOW to walk there step-by-step[cite: 5].</div>
+        <div class="hint-box" id="hint-1">Declarative focuses on WHAT should happen rather than HOW to walk there step-by-step.</div>
       </div>
 
       <!-- STAGE 3 -->
@@ -468,26 +511,26 @@
           <div class="stage-desc">Trace periodic execution and button bindings.</div>
         </div>
         <div class="question-block">
-          <div class="question-title">1. How frequently are standard `periodic()` loops executed on the robot?[cite: 14]</div>
+          <div class="question-title">1. How frequently are standard `periodic()` loops executed on the robot?</div>
           <div class="options-grid">
-            <button class="option-btn" onclick="selectOption(2, 0, true, this)">Every 0.02 seconds (20ms)[cite: 14]</button>
+            <button class="option-btn" onclick="selectOption(2, 0, true, this)">Every 0.02 seconds (20ms)</button>
             <button class="option-btn" onclick="selectOption(2, 0, false, this)">Every 0.10 seconds (100ms)</button>
             <button class="option-btn" onclick="selectOption(2, 0, false, this)">Continuously without delay in a while loop</button>
           </div>
         </div>
         <div class="question-block">
-          <div class="question-title">2. Where are button bindings and default commands registered?[cite: 17]</div>
+          <div class="question-title">2. Where are button bindings and default commands registered?</div>
           <div class="options-grid">
-            <button class="option-btn" onclick="selectOption(2, 1, false, this)">Main.java[cite: 12, 13]</button>
-            <button class="option-btn" onclick="selectOption(2, 1, true, this)">RobotContainer.java[cite: 12, 17]</button>
-            <button class="option-btn" onclick="selectOption(2, 1, false, this)">RobotBase.java[cite: 12]</button>
+            <button class="option-btn" onclick="selectOption(2, 1, false, this)">Main.java</button>
+            <button class="option-btn" onclick="selectOption(2, 1, true, this)">RobotContainer.java</button>
+            <button class="option-btn" onclick="selectOption(2, 1, false, this)">RobotBase.java</button>
           </div>
         </div>
         <div class="action-row">
           <button class="hint-btn" onclick="toggleHint(2)">Need Hint? (-15s penalty)</button>
           <button class="primary-btn" id="next-2" onclick="validateStage(2)" disabled>Validate Stage 3</button>
         </div>
-        <div class="hint-box" id="hint-2">TimedRobot loops run at 50Hz (0.02s)[cite: 14, 15]! RobotContainer acts as the central hub for bindings[cite: 12, 17].</div>
+        <div class="hint-box" id="hint-2">TimedRobot loops run at 50Hz (0.02s)! RobotContainer acts as the central hub for bindings.</div>
       </div>
 
       <!-- STAGE 4 -->
@@ -510,9 +553,9 @@
     indexerMotor.set(1.5); 
   }
 }</div>
-          <div class="question-title">1. Why will `runIndexer()` cause illegal output behavior?[cite: 21]</div>
+          <div class="question-title">1. Why will `runIndexer()` cause illegal output behavior?</div>
           <div class="options-grid">
-            <button class="option-btn" onclick="selectOption(3, 0, true, this)">`set()` output range is strictly bounded from -1.0 to 1.0.[cite: 21]</button>
+            <button class="option-btn" onclick="selectOption(3, 0, true, this)">`set()` output range is strictly bounded from -1.0 to 1.0.</button>
             <button class="option-btn" onclick="selectOption(3, 0, false, this)">`SparkMax` requires PWM motor objects inside periodic().</button>
             <button class="option-btn" onclick="selectOption(3, 0, false, this)">`kBrushless` cannot be used with REV controllers.</button>
           </div>
@@ -521,22 +564,22 @@
           <button class="hint-btn" onclick="toggleHint(3)">Need Hint? (-15s penalty)</button>
           <button class="primary-btn" id="next-3" onclick="validateStage(3)" disabled>Validate Stage 4</button>
         </div>
-        <div class="hint-box" id="hint-3">Full speed forward is 1.0 and full speed reverse is -1.0[cite: 21].</div>
+        <div class="hint-box" id="hint-3">Full speed forward is 1.0 and full speed reverse is -1.0.</div>
       </div>
 
       <!-- STAGE 5 -->
       <div class="stage-card" id="stage-4">
         <div class="stage-header">
           <h2>Stage 5: Central Terminal Override Lock</h2>
-          <div class="stage-desc">Enter the 4-digit pit access key to clear pit override.</div>
+          <div class="stage-desc">Enter the 4-digit pit access key to clear pit override and retrieve your completion code.</div>
         </div>
         
         <div style="margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);">
           DECRYPTION LOGS:<br>
-          • Digit 1: Number of letters in controller software used for SPARK MAX (RHC2) -&gt; (4)<br>
-          • Digit 2: Standard periodic loop interval in hundredths of a second (0.02s) -&gt; (2)<br>
-          • Digit 3: Total auto-generated core files created by template -&gt; (6)<br>
-          • Digit 4: Maximum positive output for `motor.set()` -&gt; (1)
+- Digit 1: Number of letters in controller software used for SPARK MAX (RHC2) -&gt; (4)<br>
+- Digit 2: Standard periodic loop interval in hundredths of a second (0.02s) -&gt; (2)<br>
+- Digit 3: Total auto-generated core files created by template -&gt; (6)<br>
+- Digit 4: Maximum positive output for `motor.set()` -&gt; (1)
         </div>
 
         <div class="keypad-wrapper">
@@ -575,6 +618,13 @@
     <div class="modal">
       <h1 style="color: var(--accent-green);">OVERRIDE GRANTED!</h1>
       <p>Robot initialized successfully! Software validated, Driver Station connected, and code uploaded to roboRIO.</p>
+      
+      <div class="reward-code-box">
+        <div class="reward-label">Pit Clearance Completion Code</div>
+        <div class="reward-code-value" id="reward-code">FRC-RIO-2026</div>
+        <button class="secondary-btn" id="copy-btn" onclick="copyRewardCode()">Copy Code</button>
+      </div>
+
       <p><strong>Time Remaining: <span id="final-time">00:00</span></strong></p>
       <button class="primary-btn" onclick="location.reload()">Replay Challenge</button>
     </div>
@@ -590,6 +640,10 @@
   </div>
 
   <script>
+    // Customize the reward code given to players upon winning here:
+    const COMPLETION_CODE = "Happy holidays!";
+    const KEYPAD_SOLUTION = "4261";
+
     let timeLeft = 480; // 8 minutes
     let timerInterval = null;
     let currentStage = 0;
@@ -691,9 +745,10 @@
     }
 
     function submitKeypad() {
-      if (enteredCode === "4261") {
+      if (enteredCode === KEYPAD_SOLUTION) {
         clearInterval(timerInterval);
         document.getElementById('st-4').innerText = "✅";
+        document.getElementById('reward-code').innerText = COMPLETION_CODE;
         document.getElementById('final-time').innerText = document.getElementById('timer').innerText;
         document.getElementById('win-modal').classList.remove('hidden');
       } else {
@@ -701,6 +756,16 @@
         document.getElementById('key-display').innerText = "FAIL";
         setTimeout(updateKeypadDisplay, 1000);
       }
+    }
+
+    function copyRewardCode() {
+      navigator.clipboard.writeText(COMPLETION_CODE).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.innerText = "Copied!";
+        setTimeout(() => {
+          btn.innerText = "Copy Code";
+        }, 2000);
+      });
     }
   </script>
 </body>
