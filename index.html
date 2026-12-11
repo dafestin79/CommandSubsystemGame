@@ -1063,11 +1063,8 @@
         completedStages = 5;
         updateProgress();
 
-        // Append speed tier code based on remaining time
-        let tier = timeLeft >= 150 ? "GOLD" : (timeLeft >= 60 ? "SILV" : "CLUTCH");
-        let finalRewardCode = `${BASE_COMPLETION_CODE}-${tier}`;
-
-        document.getElementById('reward-code').innerText = finalRewardCode;
+        // Base completion
+        document.getElementById('reward-code').innerText = BASE_COMPLETION_CODE;
         document.getElementById('final-time').innerText = document.getElementById('timer').innerText;
         document.getElementById('win-modal').classList.remove('hidden');
       } else {
