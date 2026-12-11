@@ -835,8 +835,8 @@
   <div class="overlay" id="start-modal">
     <div class="modal">
       <h1>FRC PIT ESCAPE</h1>
-      <p>Your match queues in <strong>5 minutes</strong>! System diagnostics caught corrupted robot configuration files. Resolve all software checks (wrong answers cost <strong>-10s</strong>) and override pit clearance before autonomous starts!</p>
-      <button class="primary-btn" onclick="startGame()">Start 5-Minute Diagnostics</button>
+      <p>Your match queues in <strong>3 minutes</strong>! System diagnostics caught corrupted robot configuration files. Resolve all software checks (wrong answers cost <strong>-10s</strong>) and override pit clearance before autonomous starts!</p>
+      <button class="primary-btn" onclick="startGame()">Start 3-Minute Diagnostics</button>
     </div>
   </div>
 
@@ -867,10 +867,10 @@
   </div>
 
   <script>
-    const BASE_COMPLETION_CODE = "FRC-RIO-2026";
+    const BASE_COMPLETION_CODE = "Happy holidays!";
     const KEYPAD_SOLUTION = "9715";
 
-    let timeLeft = 300; // 5 minutes (300 seconds)
+    let timeLeft = 180; // 3 minutes
     let timerInterval = null;
     let currentStage = 0;
     let completedStages = 0;
